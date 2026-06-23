@@ -1,0 +1,43 @@
+---
+/**
+ * Graceful fallback for any media slot that isn't filled yet: a tasteful
+ * granite card with a watermarked NH mark and a small mono caption. Used so the
+ * site never renders a broken <img>/<video> when config points at nothing.
+ */
+import NHMark from "../brand/NHMark.astro";
+
+interface Props {
+  orientation?: "portrait" | "landscape" | "square";
+  /** Small caption, e.g. "Footage coming soon". */
+  caption?: string;
+  class?: string;
+}
+const {
+  orientation = "portrait",
+  caption = "Footage coming soon",
+  class: className = "",
+} = Astro.props;
+
+const aspect =
+  orientation === "portrait"
+    ? "aspect-[9/16]"
+    : orientation === "square"
+      ? "aspect-square"
+      : "aspect-video";
+---
+
+<div
+  class={`relative grid place-items-center overflow-hidden rounded-2xl border border-granite-line bg-granite-soft ${aspect} ${className}`}
+>
+  <!-- faint dot-grid texture for depth -->
+  <div
+    class="pointer-events-none absolute inset-0 opacity-[0.06]"
+    style="background-image: radial-gradient(currentColor 1px, transparent 1px); background-size: 16px 16px;"
+    aria-hidden="true"
+  >
+  </div>
+  <div class="flex flex-col items-center gap-4 px-6 text-center">
+    <NHMark decorative class="w-12 h-auto text-stone/50" />
+    <p class="label-mono">{caption}</p>
+  </div>
+</div>

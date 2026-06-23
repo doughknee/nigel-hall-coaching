@@ -1,0 +1,22 @@
+---
+import Layout from "../layouts/Layout.astro";
+import CtaButton from "../components/ui/CtaButton.astro";
+import NHMark from "../components/brand/NHMark.astro";
+import { META } from "../config/site";
+---
+
+<Layout title={`Lost the line · ${META.title}`} description="Page not found.">
+  <section class="granite-grad">
+    <div class="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col items-center justify-center gap-6 px-5 py-24 text-center">
+      <NHMark decorative class="w-12 text-chalk" />
+      <p class="eyebrow">Error 404</p>
+      <h1 class="text-4xl sm:text-5xl">You've come off the wall.</h1>
+      <p class="max-w-md text-stone leading-relaxed">
+        This hold doesn't exist. Let's get you back to the start.
+      </p>
+      <div class="mt-2">
+        <CtaButton href="/" label="Back to home" external={false} />
+      </div>
+    </div>
+  </section>
+</Layout>

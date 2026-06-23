@@ -1,0 +1,56 @@
+---
+/**
+ * Hero: outcome-focused headline, one-line credibility proof, exactly ONE
+ * primary CTA. Split layout: copy left, portrait clip right (the footage is
+ * vertical, so we frame it as a phone-shaped card rather than letterboxing).
+ *
+ * Deliberately NOT wrapped in a scroll-reveal island: the headline and the
+ * eager poster are the LCP, so they paint immediately as server HTML rather
+ * than waiting on JS hydration. Reveals are reserved for below-the-fold.
+ */
+import { HERO, PERSON, MEDIA, getClip } from "../../config/site";
+import CtaButton from "../ui/CtaButton.astro";
+import VideoPlayer from "../ui/VideoPlayer.astro";
+
+const heroClip = getClip(MEDIA.heroClipId);
+---
+
+<section class="granite-grad relative overflow-hidden">
+  <div
+    class="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pb-28 lg:pt-20"
+  >
+    <!-- Copy -->
+    <div class="flex flex-col items-start">
+      <p class="eyebrow mb-5">{HERO.kicker}</p>
+      <h1 class="text-balance text-4xl leading-[1.04] sm:text-5xl lg:text-6xl">
+        {HERO.headline}
+      </h1>
+      <p class="mt-6 max-w-xl text-lg leading-relaxed text-stone">
+        {HERO.subhead}
+      </p>
+
+      <!-- one-line credibility proof -->
+      <p class="mt-6 text-sm text-stone">
+        {PERSON.credibility}
+      </p>
+
+      <div class="mt-9 flex flex-col items-start gap-3">
+        <CtaButton kind="booking" label="Book a session" size="lg" />
+        <p class="text-sm text-stone">{HERO.ctaNote}</p>
+      </div>
+    </div>
+
+    <!-- Portrait clip, phone-framed -->
+    <div class="justify-self-center w-full max-w-[340px] lg:max-w-[380px]">
+      <div class="relative">
+        <!-- accent glow behind the frame -->
+        <div
+          class="pointer-events-none absolute -inset-4 -z-10 rounded-[2rem] bg-send/10 blur-2xl"
+          aria-hidden="true"
+        >
+        </div>
+        <VideoPlayer clip={heroClip} eager class="ring-1 ring-granite-line" />
+      </div>
+    </div>
+  </div>
+</section>

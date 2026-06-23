@@ -1,0 +1,56 @@
+---
+/**
+ * Testimonials: a designed slot pre-seeded with clearly-labeled placeholders
+ * Nigel swaps for real quotes. The "Placeholder" chip makes sure a fake quote is
+ * never mistaken for a real one before launch. The whole section is guarded so
+ * an empty array renders nothing rather than a dangling header.
+ */
+import Section from "../ui/Section.astro";
+import Reveal from "../ui/Reveal.tsx";
+import { TESTIMONIALS } from "../../config/site";
+---
+
+{
+  TESTIMONIALS.length > 0 && (
+    <Section
+      id="testimonials"
+      eyebrow="In their words"
+      title="What climbers say"
+      intro="Real quotes from real sessions go here."
+    >
+      <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {TESTIMONIALS.map((t, i) => (
+          <li>
+            <Reveal client:visible delay={i * 0.07}>
+              <figure class="relative flex h-full flex-col rounded-2xl border border-granite-line bg-granite-soft p-6 sm:p-7">
+                {t.placeholder && (
+                  <span
+                    class="absolute right-4 top-4 rounded-full border border-send/40 px-2.5 py-0.5 font-mono text-[0.55rem] uppercase tracking-[0.16em] text-send-light"
+                    title="Replace in src/config/site.ts"
+                  >
+                    Placeholder
+                  </span>
+                )}
+              <svg
+                viewBox="0 0 24 24"
+                class="h-7 w-7 text-send/50"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M9.5 7H6a3 3 0 0 0-3 3v7h7v-7H6.5a1 1 0 0 1 1-1h2zm9 0H15a3 3 0 0 0-3 3v7h7v-7h-3.5a1 1 0 0 1 1-1h2z" />
+              </svg>
+              <blockquote class="mt-4 flex-1 text-chalk/90 leading-relaxed">
+                {t.quote}
+              </blockquote>
+              <figcaption class="mt-6 border-t border-granite-line pt-4">
+                <p class="font-display font-medium text-chalk">{t.name}</p>
+                <p class="mt-0.5 font-mono text-xs text-stone">{t.detail}</p>
+              </figcaption>
+              </figure>
+            </Reveal>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}

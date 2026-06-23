@@ -1,0 +1,39 @@
+{
+  "name": "nigel-hall-coaching",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Marketing site for Nigel Hall, bouldering coach. Static Astro build.",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "media": "pwsh -NoProfile -File ./scripts/process-media.ps1",
+    "assets": "node ./scripts/generate-assets.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^4.3.0",
+    "@astrojs/sitemap": "^3.4.1",
+    "@fontsource/inter": "^5.2.5",
+    "@fontsource/jetbrains-mono": "^5.2.5",
+    "@fontsource/space-grotesk": "^5.2.5",
+    "@tailwindcss/vite": "^4.1.11",
+    "astro": "^5.13.0",
+    "framer-motion": "^12.23.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.11"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "satori": "^0.26.0",
+    "sharp": "^0.34.2",
+    "typescript": "^5.8.3",
+    "wawoff2": "^2.0.1"
+  }
+}

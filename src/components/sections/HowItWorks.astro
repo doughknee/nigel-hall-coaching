@@ -1,0 +1,58 @@
+---
+/**
+ * How a session works: a 3-step walkthrough that kills the "what even happens /
+ * am I good enough?" objection before it forms. Pairs with a coaching-in-action
+ * photo slot (placeholder until Nigel shoots one).
+ */
+import Section from "../ui/Section.astro";
+import Reveal from "../ui/Reveal.tsx";
+import MediaPlaceholder from "../ui/MediaPlaceholder.astro";
+import { HOW_IT_WORKS, MEDIA } from "../../config/site";
+
+const photo = MEDIA.coachingAction;
+---
+
+<Section
+  id="how"
+  eyebrow="How it works"
+  title="Your first session, start to finish"
+  intro="No test to pass and nothing to prove. Here's exactly what to expect."
+>
+  <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+    <!-- Coaching-in-action photo (graceful placeholder until supplied) -->
+    <Reveal client:visible className="lg:sticky lg:top-24 lg:self-start">
+      {
+        photo.src ? (
+          <img
+            src={photo.src}
+            alt={photo.alt}
+            loading="lazy"
+            decoding="async"
+            class="w-full rounded-2xl border border-granite-line object-cover"
+          />
+        ) : (
+          <MediaPlaceholder orientation="landscape" caption="Coaching photo coming soon" />
+        )
+      }
+    </Reveal>
+
+    <!-- Steps -->
+    <ol class="flex flex-col">
+      {
+        HOW_IT_WORKS.map((step, i) => (
+          <Reveal client:visible delay={i * 0.06}>
+            <li class="flex gap-5 border-b border-granite-line py-6 first:pt-0 last:border-0 last:pb-0">
+              <span class="font-mono text-2xl font-medium text-send-light">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <div>
+                <h3 class="text-xl">{step.title}</h3>
+                <p class="mt-2 text-stone leading-relaxed">{step.body}</p>
+              </div>
+            </li>
+          </Reveal>
+        ))
+      }
+    </ol>
+  </div>
+</Section>

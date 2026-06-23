@@ -1,0 +1,53 @@
+---
+/**
+ * Terms: thin supporting route. Placeholder copy Nigel should review and set
+ * real cancellation/refund terms on before launch.
+ */
+import Layout from "../layouts/Layout.astro";
+import { META, RISK_REVERSAL } from "../config/site";
+
+const updated = new Date().toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+---
+
+<Layout title={`Terms · ${META.title}`} description="Booking, payment and cancellation terms for Nigel Hall Coaching.">
+  <article class="mx-auto w-full max-w-prose px-5 py-20 sm:px-6 sm:py-24">
+    <a href="/" class="text-sm text-stone transition-colors hover:text-chalk">← Back home</a>
+    <h1 class="mt-6 text-4xl">Terms</h1>
+    <p class="mt-3 font-mono text-xs text-stone">Last updated: {updated}</p>
+
+    <div class="mt-10 space-y-6 text-stone leading-relaxed [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:text-chalk">
+      <p>
+        Placeholder terms for a launch shell. <strong class="text-chalk">TODO:</strong> set your real
+        booking, payment, cancellation and refund terms, and make sure they match what your booking
+        tool (Cal.com / Calendly) enforces.
+      </p>
+
+      <h2>Booking & payment</h2>
+      <p>
+        Sessions are booked and (optionally) paid for through a hosted scheduling tool. The price shown
+        at the time of booking applies. <strong class="text-chalk">TODO:</strong> confirm pricing and
+        what's included.
+      </p>
+
+      <h2>Cancellations</h2>
+      <p>
+        <strong class="text-chalk">TODO:</strong> state your notice period for rescheduling or
+        cancelling (e.g. 24 hours) and whether a missed session is refundable.
+      </p>
+
+      <h2>The promise</h2>
+      <p>{RISK_REVERSAL.body}</p>
+
+      <h2>Safety</h2>
+      <p>
+        Climbing carries inherent risk. Coaching is guidance, not a guarantee. You're responsible for
+        climbing within your limits and following your gym's rules. <strong class="text-chalk">TODO:</strong>
+        review wording with the gym / your insurer.
+      </p>
+    </div>
+  </article>
+</Layout>

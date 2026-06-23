@@ -1,0 +1,54 @@
+---
+/**
+ * Consistent section scaffold: vertical rhythm, centered container, and an
+ * optional (revealed) header with eyebrow / heading / intro. Keeps every section
+ * visually in lockstep so the page reads as one designed thing.
+ */
+import Reveal from "./Reveal.tsx";
+
+interface Props {
+  id?: string;
+  eyebrow?: string;
+  title?: string;
+  intro?: string;
+  align?: "left" | "center";
+  /** Extra classes on the <section> (e.g. an alternate background). */
+  class?: string;
+  /** Extra classes on the inner container (e.g. a wider/narrower max-width). */
+  containerClass?: string;
+  /** Vertical padding scale. */
+  pad?: "md" | "lg";
+}
+
+const {
+  id,
+  eyebrow,
+  title,
+  intro,
+  align = "left",
+  class: className = "",
+  containerClass = "max-w-6xl",
+  pad = "lg",
+} = Astro.props;
+
+const hasHeader = Boolean(eyebrow || title || intro);
+const padY = pad === "lg" ? "py-20 sm:py-28" : "py-14 sm:py-20";
+const alignClasses = align === "center" ? "mx-auto text-center items-center" : "";
+---
+
+<section id={id} class={`relative ${padY} ${className}`}>
+  <div class={`mx-auto w-full px-5 sm:px-6 ${containerClass}`}>
+    {
+      hasHeader && (
+        <Reveal client:visible>
+          <header class={`flex flex-col gap-3 mb-10 sm:mb-14 max-w-2xl ${alignClasses}`}>
+            {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+            {title && <h2 class="text-3xl sm:text-4xl md:text-[2.75rem] leading-[1.05]">{title}</h2>}
+            {intro && <p class="text-stone text-lg leading-relaxed mt-1">{intro}</p>}
+          </header>
+        </Reveal>
+      )
+    }
+    <slot />
+  </div>
+</section>

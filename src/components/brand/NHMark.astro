@@ -1,0 +1,33 @@
+---
+/**
+ * NH monogram, the mark only (for favicon, nav, avatar).
+ * The vertical bars use `currentColor` so the mark flips chalk-on-dark /
+ * granite-on-light depending on text color. The crossbar (the "hold") stays
+ * the Send accent. Reproduced exactly from the brand spec.
+ */
+interface Props {
+  /** Accessible name. Omit + set decorative for a purely decorative instance. */
+  title?: string;
+  /** When true, the mark is hidden from assistive tech (use beside a text label). */
+  decorative?: boolean;
+  /** Extra classes (set width/height + text color here, e.g. "w-9 text-chalk"). */
+  class?: string;
+}
+const { title = "Nigel Hall", decorative = false, class: className = "" } = Astro.props;
+const a11y = decorative
+  ? { "aria-hidden": "true" as const }
+  : { role: "img" as const, "aria-label": title };
+---
+
+<svg
+  viewBox="0 0 110 104"
+  xmlns="http://www.w3.org/2000/svg"
+  class={className}
+  {...a11y}
+>
+  <rect x="7" y="8" width="15" height="88" fill="currentColor" />
+  <polygon points="7,8 22,8 52,96 37,96" fill="currentColor" />
+  <rect x="37" y="8" width="15" height="88" fill="currentColor" />
+  <rect x="52" y="45" width="36" height="15" fill="#E35433" />
+  <rect x="88" y="8" width="15" height="88" fill="currentColor" />
+</svg>

@@ -1,0 +1,40 @@
+---
+/**
+ * Risk reversal: "first one's on me" line. Restraint over pressure, no timers,
+ * no fake scarcity. Just a credible promise that moves the risk to Nigel.
+ */
+import Section from "../ui/Section.astro";
+import Reveal from "../ui/Reveal.tsx";
+import { RISK_REVERSAL } from "../../config/site";
+---
+
+<Section pad="md">
+  <Reveal client:visible>
+    <div
+      class="mx-auto flex max-w-3xl flex-col items-center gap-4 rounded-3xl border border-granite-line bg-granite-soft px-7 py-12 text-center sm:px-12"
+    >
+      <span
+        class="grid h-12 w-12 place-items-center rounded-full bg-send/15 text-send"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none">
+          <path
+            d="M12 3 4 6v6c0 4.5 3.2 7.6 8 9 4.8-1.4 8-4.5 8-9V6l-8-3Z"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+          <path
+            d="m9 12 2 2 4-4"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </span>
+      <h2 class="text-2xl sm:text-3xl">{RISK_REVERSAL.heading}</h2>
+      <p class="max-w-xl text-stone leading-relaxed">{RISK_REVERSAL.body}</p>
+    </div>
+  </Reveal>
+</Section>

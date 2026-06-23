@@ -1,0 +1,579 @@
+/**
+ * ============================================================================
+ *  SINGLE SOURCE OF TRUTH. Edit this file and nothing else.
+ * ============================================================================
+ *
+ *  This is the only file Nigel (or whoever runs the handoff) needs to touch to
+ *  launch the site. Every value a human must supply is here and marked `TODO:`.
+ *  Nothing real is hardcoded in components. They all read from this object.
+ *
+ *  The site is built to run with EMPTY config: every integration URL can be
+ *  `null` and the page still looks finished. CTAs fall back to a mailto link,
+ *  and any unset media falls back to a tasteful placeholder (never a broken
+ *  <img>/<video>). So you can deploy the shell today and fill this in later.
+ *
+ *  Quick-start checklist lives at the bottom of README.md
+ *  ("What Nigel needs to plug in before launch").
+ * ============================================================================
+ */
+
+/* ---------------------------------------------------------------------------
+ *  Types
+ * ------------------------------------------------------------------------- */
+
+export interface Social {
+  /** Display handle, e.g. "@nigel.sends" */
+  handle: string;
+  /** Full profile URL */
+  url: string;
+}
+
+export interface Stat {
+  /** Mono label under the number, e.g. "Years climbing" */
+  label: string;
+  /** The number/grade itself, rendered in JetBrains Mono */
+  value: string;
+}
+
+/** A CTA's resolved, ready-to-render state (see resolveCta). */
+export interface ResolvedCta {
+  href: string;
+  label: string;
+  /** Opens in a new tab (true for external booking/form links). */
+  external: boolean;
+  /** No URL and no email to fall back to, so render a disabled "coming soon" button. */
+  disabled: boolean;
+}
+
+export type CtaKind = "booking" | "videoReview";
+
+export interface Offering {
+  /** Short id used as anchor / key */
+  id: string;
+  name: string;
+  /** Headline price string, e.g. "$70". Keep it a string so "Free" / "From $25" work. */
+  price: string;
+  /** Small print beside the price, e.g. "/ session" or "first one free". */
+  priceNote: string;
+  /** Numeric amount for structured data (JSON-LD). Use 0 for free. null to omit. */
+  amount: number | null;
+  /** One-sentence promise. */
+  blurb: string;
+  /** 3 to 4 concrete "what you get" bullets. */
+  bullets: string[];
+  ctaLabel: string;
+  ctaKind: CtaKind;
+  /** Labels the higher-commitment card so the UI can frame the ladder. */
+  featured?: boolean;
+}
+
+export interface Step {
+  title: string;
+  body: string;
+}
+
+export interface Testimonial {
+  quote: string;
+  /** Attribution name (or a clearly-fake placeholder name). */
+  name: string;
+  /** Context line, e.g. "Climbs at Climb East, 6 months coached". */
+  detail: string;
+  /** When true the UI shows a subtle "Placeholder" chip so it's never mistaken for real. */
+  placeholder?: boolean;
+}
+
+export interface Faq {
+  q: string;
+  a: string;
+}
+
+export interface Gym {
+  name: string;
+  /** Short area label, e.g. "East Nashville". */
+  area: string;
+  /** Optional website. */
+  url?: string;
+}
+
+export interface MediaClip {
+  /** Stable id, also used as a key. */
+  id: string;
+  /** Human label / alt text describing the clip. */
+  label: string;
+  /** Files live in /public/videos. Set to null if you haven't produced them yet. */
+  mp4: string | null;
+  webm: string | null;
+  posterJpg: string | null;
+  posterWebp: string | null;
+  /** Optional muted, downscaled loop for ambient backgrounds. */
+  loopMp4?: string | null;
+  loopWebm?: string | null;
+  /** Portrait phone footage by default. */
+  orientation: "portrait" | "landscape";
+}
+
+export interface ImageSlot {
+  /** Path under /public, e.g. "/images/coaching-action.jpg". null shows a placeholder card. */
+  src: string | null;
+  alt: string;
+  /** Used to size the placeholder when src is null. */
+  orientation: "portrait" | "landscape" | "square";
+}
+
+/* ---------------------------------------------------------------------------
+ *  Currency (single place to switch $ / £ / etc.)
+ * ------------------------------------------------------------------------- */
+
+export const CURRENCY = { code: "USD", symbol: "$" } as const;
+
+/* ---------------------------------------------------------------------------
+ *  Meta: domain, titles, share card
+ * ------------------------------------------------------------------------- */
+
+export const META = {
+  /** TODO: set the real production URL before launch (used for canonical, sitemap, OG). */
+  url: "https://nigelhall.coach",
+  /** Browser tab / SEO title. */
+  title: "Nigel Hall, Bouldering Coach in Nashville",
+  /** ~150 char meta description for search + social. */
+  description:
+    "One-to-one bouldering coaching in Nashville and remote video review anywhere. Read the wall, move better, send harder. Beginners welcome.",
+  locale: "en_US",
+  /** Generated by scripts/generate-assets.mjs. Branded granite share card. */
+  ogImage: "/og-image.jpg",
+  /** schema.org price band for the business. */
+  priceRange: "$$",
+  /** Theme color for mobile browser chrome (Granite). */
+  themeColor: "#1B1A18",
+} as const;
+
+/* ---------------------------------------------------------------------------
+ *  Person: who Nigel is
+ * ------------------------------------------------------------------------- */
+
+export const PERSON = {
+  name: "Nigel Hall",
+  /** Short descriptor used in the wordmark + JSON-LD. */
+  descriptor: "Bouldering coach",
+
+  /** TODO: replace with Nigel's real one-line credibility proof (shown under the hero headline). */
+  credibility: "V10 indoors, V8 outdoors, 12 years climbing. Coaching out of East Nashville.",
+
+  /** TODO: 2 to 3 sentence bio in Nigel's voice. */
+  bio: "I'm Nigel. I've spent the last decade obsessed with movement on the wall, from gym comps to outdoor projects across the Southeast. I coach climbers who are tired of grinding the same grade and want to actually understand why a move works.",
+
+  /** TODO: a short paragraph on how he coaches. */
+  philosophy:
+    "Strength is rarely the thing holding you back. Reading the wall is. I coach movement, decision-making and the head game, so you leave knowing what to do on the next problem, not just the one in front of you.",
+
+  /** TODO: contact email. Used as the universal fallback for every CTA, so keep it real. */
+  email: "hello@nigelhall.coach",
+
+  /** Optional. Leave "" to hide. */
+  phone: "",
+
+  /** Where he coaches. Also feeds the LocalBusiness / SportsActivityLocation structured data. */
+  homeGym: {
+    /** TODO: confirm the home gym. */
+    name: "Climb Nashville East",
+    /** TODO: city. This is the big one for local SEO ("bouldering coach Nashville"). */
+    city: "Nashville",
+    /** TODO: region / state. */
+    region: "Tennessee",
+    /** ISO country code. */
+    country: "US",
+    /** TODO: street address (optional but improves local SEO). */
+    street: "1900 Eastland Ave",
+    /** TODO: postal / zip (optional). */
+    postalCode: "37206",
+    /** TODO: Google Maps link to the gym (optional, shown in the footer). */
+    mapUrl: "https://maps.google.com/?q=Climb+Nashville+East+1900+Eastland+Ave+Nashville+TN+37206",
+    /** TODO: coordinates improve LocalBusiness data (optional). Leave null to omit. */
+    geo: null as { lat: number; lng: number } | null,
+  },
+
+  /** The gyms Nigel coaches at (the first is the home base). Used in the FAQ + footer. */
+  gyms: [
+    { name: "Climb Nashville East", area: "East Nashville", url: "https://theclimbgyms.com/nashville-east/" },
+    { name: "Climb Nashville West", area: "West Nashville", url: "https://theclimbgyms.com/nashville/" },
+    { name: "Climb Kraft", area: "Kraft / Berry Hill", url: "https://theclimbgyms.com/kraft/" },
+  ] as Gym[],
+
+  /** TODO: real social URLs/handles. Leave url as "" to hide a platform entirely. */
+  socials: {
+    instagram: { handle: "@nigel.sends", url: "https://instagram.com/" } as Social,
+    tiktok: { handle: "@nigel.sends", url: "https://tiktok.com/" } as Social,
+    youtube: { handle: "Nigel Hall", url: "" } as Social,
+  },
+} as const;
+
+/* ---------------------------------------------------------------------------
+ *  Taglines: hero shows the first one (the rest are alternates to swap in).
+ * ------------------------------------------------------------------------- */
+
+export const TAGLINES = [
+  "Send harder.",
+  "The problem is the point.",
+  "Read the wall.",
+  "Find your next hold.",
+] as const;
+
+/* ---------------------------------------------------------------------------
+ *  Hero copy. Outcome-focused. TODO: tune to Nigel's voice.
+ * ------------------------------------------------------------------------- */
+
+export const HERO = {
+  /** The tagline shown as the kicker (defaults to TAGLINES[0]). */
+  kicker: TAGLINES[0],
+  /** Outcome-focused H1. */
+  headline: "Break through the grade that keeps shutting you down.",
+  /** One or two sentence support line. */
+  subhead:
+    "One-to-one bouldering coaching in Nashville and remote video review anywhere. Read the wall, fix your movement, and start sending what used to feel impossible.",
+  /** Tiny microcopy under the single CTA (surfaces the free tripwire without a competing button). */
+  ctaNote: "Your first video review is free. More on that below.",
+} as const;
+
+/* ---------------------------------------------------------------------------
+ *  Video-review tripwire: the low-commitment first "yes".
+ * ------------------------------------------------------------------------- */
+
+export const TRIPWIRE = {
+  heading: "Start with a clip you already have on your phone",
+  body: "No gym booking, no commitment. Send me footage of a problem you're stuck on and I'll send back a personal breakdown of your movement, your beta, and exactly what to work on next.",
+  steps: [
+    { n: "01", title: "Film it", body: "Any angle, filmed on your phone. Even an old attempt works." },
+    { n: "02", title: "Send it over", body: "Drop the clip through the form. Tell me what you're stuck on." },
+    { n: "03", title: "Get your breakdown", body: "A personal video reply with beta and drills, within a few days." },
+  ],
+} as const;
+
+/* ---------------------------------------------------------------------------
+ *  Credibility stat strip (rendered in mono, numbers as data).
+ *  TODO: replace every value with Nigel's real numbers.
+ * ------------------------------------------------------------------------- */
+
+export const STATS: Stat[] = [
+  { label: "Highest grade indoor", value: "V10" },
+  { label: "Highest grade outdoor", value: "V8" },
+  { label: "Years climbing", value: "12" },
+  { label: "Climbers coached", value: "40+" },
+];
+
+/* ---------------------------------------------------------------------------
+ *  Offerings: the ladder, low-commitment tripwire then ongoing relationship.
+ *  TODO: set real names, prices and bullets.
+ * ------------------------------------------------------------------------- */
+
+export const OFFERINGS: Offering[] = [
+  {
+    id: "video-review",
+    name: "Remote video review",
+    price: "Free",
+    priceNote: "first review, then $25",
+    amount: 0,
+    blurb:
+      "Send a clip you already have on your phone. Get a personalized movement breakdown back. No gym, no schedule, no pressure.",
+    bullets: [
+      "Film a problem on your phone, any angle",
+      "I break down your movement, beta and what to drill",
+      "Personal video reply within a few days",
+      "The easiest way to see how I coach",
+    ],
+    ctaLabel: "Send a clip",
+    ctaKind: "videoReview",
+  },
+  {
+    id: "in-person",
+    name: "In-person coaching",
+    price: "$70",
+    priceNote: "/ 90-min session",
+    amount: 70,
+    blurb:
+      "One-to-one on the wall at the gym. We work the problems that matter to you and fix the movement holding you back.",
+    bullets: [
+      "90 minutes, just you and me on the wall",
+      "Movement, beta-reading and the head game",
+      "A simple plan you take away and keep using",
+      "Beginners genuinely welcome",
+    ],
+    ctaLabel: "Book a session",
+    ctaKind: "booking",
+    featured: true,
+  },
+];
+
+/* ---------------------------------------------------------------------------
+ *  How a session works. Kills "what even happens / am I good enough?"
+ * ------------------------------------------------------------------------- */
+
+export const HOW_IT_WORKS: Step[] = [
+  {
+    title: "Book in & tell me your goal",
+    body: "Grab a time that suits you and tell me what you're chasing: a grade, a project, or just moving with less flailing. No experience level required.",
+  },
+  {
+    title: "We climb together",
+    body: "We warm up, then work real problems on the wall. I watch how you move, feed you beta, and we fix the thing that's actually holding you back.",
+  },
+  {
+    title: "You leave with a plan",
+    body: "You walk out with a few specific drills and projects to keep working, so the progress carries on long after the session ends.",
+  },
+];
+
+/* ---------------------------------------------------------------------------
+ *  Testimonials: clearly-labeled placeholders. Set placeholder:false once real.
+ *  TODO: swap these for real client quotes (and remove the placeholder flag).
+ * ------------------------------------------------------------------------- */
+
+export const TESTIMONIALS: Testimonial[] = [
+  {
+    quote:
+      "Replace this with a real client quote. Two sentences is plenty. Say what changed and how it felt. Specifics about a grade or a project land best.",
+    name: "Client name",
+    detail: "What they climb, how long coached",
+    placeholder: true,
+  },
+  {
+    quote:
+      "A second placeholder. Aim for a different angle than the first. Maybe a nervous beginner who stuck with it, or someone who broke through a long plateau.",
+    name: "Client name",
+    detail: "What they climb, how long coached",
+    placeholder: true,
+  },
+  {
+    quote:
+      "A third, optional. Short and human beats long and polished. You can delete this one if you only have two.",
+    name: "Client name",
+    detail: "What they climb, how long coached",
+    placeholder: true,
+  },
+];
+
+/* ---------------------------------------------------------------------------
+ *  FAQ: objection killers.
+ *  TODO: tune answers (especially pricing + location) to Nigel's reality.
+ * ------------------------------------------------------------------------- */
+
+export const FAQS: Faq[] = [
+  {
+    q: "I'm a beginner. Is this actually for me?",
+    a: "Completely. A lot of the climbers I coach are in their first year. Good movement habits are far easier to build early than to unlearn later, so this is one of the best times to get a coach.",
+  },
+  {
+    q: "How much does it cost?",
+    a: "In-person sessions are $70 for 90 minutes. Your first remote video review is free, then they're $25 each. No packages to commit to up front. Book one and see how you find it. (TODO: confirm pricing.)",
+  },
+  {
+    q: "What actually happens in a session?",
+    a: "We warm up, then I watch you climb and we work real problems together: movement, beta-reading and the mental side. You leave with a couple of specific things to practice. Just bring shoes, chalk and water.",
+  },
+  {
+    q: "Where do you coach?",
+    a: "Around Nashville, mostly out of Climb Nashville East in East Nashville, plus Climb Nashville West and Climb Kraft. If you're not local, the remote video review works anywhere.",
+  },
+  {
+    q: "Can you coach me if I'm not in Nashville?",
+    a: "Yes. That's exactly what the video review is for. Film a problem on your phone and I'll break down your movement and beta wherever you are.",
+  },
+];
+
+/* ---------------------------------------------------------------------------
+ *  Risk reversal: restraint over pressure (no fake scarcity, no timers).
+ * ------------------------------------------------------------------------- */
+
+export const RISK_REVERSAL = {
+  heading: "Your first one's on me",
+  body: "Your first video review is free, and if your first in-person session isn't useful, you don't pay for it. The risk is mine. Your only job is to show up and climb.",
+} as const;
+
+/* ---------------------------------------------------------------------------
+ *  Integrations: hosted tools Nigel connects. Keep these as the ONLY place
+ *  these URLs live. Each is null until Nigel pastes his link in.
+ *  When a URL is null, CTAs fall back to a mailto: so the button is never dead.
+ * ------------------------------------------------------------------------- */
+
+export const INTEGRATIONS = {
+  /**
+   * Booking + payment for in-person sessions.
+   * TODO: paste your Cal.com or Calendly event link here.
+   *   Cal.com:   create an event type, then "Copy link" (e.g. https://cal.com/nigel-hall/session)
+   *   Calendly:  create an event, then share link (e.g. https://calendly.com/nigel-hall/session)
+   * If you enable paid bookings in Cal/Calendly, payment is handled there (no Stripe needed below).
+   */
+  BOOKING_URL: null as string | null,
+
+  /**
+   * Intake form for remote video reviews (where climbers send their clip).
+   * TODO: paste your form link here.
+   *   Tally:     https://tally.so  (build a form with a file/link field, then "Share" link)
+   *   Formspree: https://formspree.io  (or embed)
+   *   Cal.com:   a free "video review" event type also works
+   */
+  VIDEO_REVIEW_FORM_URL: null as string | null,
+
+  /**
+   * OPTIONAL standalone payment link (only if you take payment outside Cal/Calendly).
+   * TODO (optional): Stripe, then Payment links, then create, then paste URL. Leave null to hide.
+   */
+  STRIPE_PAYMENT_LINK: null as string | null,
+} as const;
+
+/* ---------------------------------------------------------------------------
+ *  Media: references the optimized footage in /public/videos.
+ *  Produced by scripts/process-media.ps1 from the raw clips in /videos.
+ *  A human picks the best send for the hero from /videos/_candidates.
+ *  Set a clip's files to null and the UI shows a graceful placeholder instead
+ *  of a broken <video>.
+ * ------------------------------------------------------------------------- */
+
+export const CLIPS: MediaClip[] = [
+  {
+    id: "send-01",
+    label: "Nigel working a steep overhang problem",
+    mp4: "/videos/send-01.mp4",
+    // Full-length webm intentionally omitted. H.264 mp4 plays everywhere and an
+    // untuned VP9 alternate came out larger. (A small webm loop is kept below.)
+    webm: null,
+    posterJpg: "/videos/send-01-poster.jpg",
+    posterWebp: "/videos/send-01-poster.webp",
+    loopMp4: "/videos/send-01-loop.mp4",
+    loopWebm: "/videos/send-01-loop.webm",
+    orientation: "portrait",
+  },
+  {
+    id: "send-02",
+    label: "Nigel sticking a dynamic move",
+    mp4: "/videos/send-02.mp4",
+    webm: null,
+    posterJpg: "/videos/send-02-poster.jpg",
+    posterWebp: "/videos/send-02-poster.webp",
+    loopMp4: "/videos/send-02-loop.mp4",
+    loopWebm: "/videos/send-02-loop.webm",
+    orientation: "portrait",
+  },
+  {
+    id: "send-03",
+    label: "Nigel topping out a hard boulder",
+    mp4: "/videos/send-03.mp4",
+    webm: null,
+    posterJpg: "/videos/send-03-poster.jpg",
+    posterWebp: "/videos/send-03-poster.webp",
+    loopMp4: "/videos/send-03-loop.mp4",
+    loopWebm: "/videos/send-03-loop.webm",
+    orientation: "portrait",
+  },
+];
+
+export const MEDIA = {
+  /**
+   * TODO (human): once you've reviewed /videos/_candidates, set heroClipId to the
+   * send that looks sickest. Defaults to the first clip.
+   */
+  heroClipId: "send-01",
+  /** Clips shown in the proof-of-skill strip (defaults to all three). */
+  proofClipIds: ["send-01", "send-02", "send-03"],
+
+  /**
+   * A coaching-in-action photo for "How a session works".
+   * We don't have this yet, so leave src null and a placeholder shows.
+   * TODO: shoot a landscape photo of Nigel coaching and drop it at the path below.
+   */
+  coachingAction: {
+    src: null,
+    alt: "Nigel coaching a climber at the gym",
+    orientation: "landscape",
+  } as ImageSlot,
+} as const;
+
+/* ---------------------------------------------------------------------------
+ *  Footer / legal
+ * ------------------------------------------------------------------------- */
+
+export const FOOTER = {
+  tagline: "Bouldering coaching in Nashville, in person and online.",
+  legalName: "Nigel Hall Coaching",
+} as const;
+
+/* ---------------------------------------------------------------------------
+ *  Convenience aggregate + helpers (components import from here)
+ * ------------------------------------------------------------------------- */
+
+export const SITE = {
+  ...META,
+  person: PERSON,
+  taglines: TAGLINES,
+  hero: HERO,
+  tripwire: TRIPWIRE,
+  stats: STATS,
+  offerings: OFFERINGS,
+  howItWorks: HOW_IT_WORKS,
+  testimonials: TESTIMONIALS,
+  faqs: FAQS,
+  riskReversal: RISK_REVERSAL,
+  integrations: INTEGRATIONS,
+  clips: CLIPS,
+  media: MEDIA,
+  footer: FOOTER,
+} as const;
+
+/** Look up a clip by id (returns the hero clip's data, etc.). */
+export function getClip(id: string): MediaClip | undefined {
+  return CLIPS.find((c) => c.id === id);
+}
+
+/** True if a clip has at least a poster to render (so we never show a broken element). */
+export function clipHasMedia(clip: MediaClip | undefined): clip is MediaClip {
+  return Boolean(clip && (clip.posterJpg || clip.mp4));
+}
+
+/**
+ * Resolve a CTA to a ready-to-render state.
+ *   1. If the integration URL is set, link out to it (new tab).
+ *   2. Else if we have an email, fall back to a pre-filled mailto: (never dead).
+ *   3. Else, disabled "Booking opens soon" button.
+ * This is why the live shell never has a broken or dead button.
+ */
+export function resolveCta(kind: CtaKind, label?: string): ResolvedCta {
+  const url =
+    kind === "booking"
+      ? INTEGRATIONS.BOOKING_URL
+      : INTEGRATIONS.VIDEO_REVIEW_FORM_URL;
+
+  const fallbackLabel =
+    label ?? (kind === "booking" ? "Book a session" : "Send a clip");
+
+  if (url) {
+    return { href: url, label: fallbackLabel, external: true, disabled: false };
+  }
+
+  if (PERSON.email) {
+    const subject =
+      kind === "booking"
+        ? "Booking a coaching session"
+        : "Video review, here's my clip";
+    const body =
+      kind === "booking"
+        ? "Hi Nigel, I'd like to book a coaching session. A bit about me / what I'm working on:"
+        : "Hi Nigel, I'd like a video review. Here's a link to my clip:";
+    const href = `mailto:${PERSON.email}?subject=${encodeURIComponent(
+      subject,
+    )}&body=${encodeURIComponent(body)}`;
+    return { href, label: fallbackLabel, external: false, disabled: false };
+  }
+
+  return {
+    href: "#",
+    label: "Booking opens soon",
+    external: false,
+    disabled: true,
+  };
+}
+
+/** Socials with a real url, ready to map over. */
+export function activeSocials(): Array<{ key: string } & Social> {
+  return Object.entries(PERSON.socials)
+    .filter(([, s]) => Boolean(s.url))
+    .map(([key, s]) => ({ key, ...s }));
+}

@@ -1,0 +1,42 @@
+---
+/**
+ * Restrained sticky nav: wordmark + a single primary action (no competing
+ * buttons). A few in-page anchors on desktop; mark + CTA only on mobile.
+ */
+import NHLockup from "./brand/NHLockup.astro";
+import CtaButton from "./ui/CtaButton.astro";
+
+const links = [
+  { href: "/#offerings", label: "Coaching" },
+  { href: "/#how", label: "How it works" },
+  { href: "/#faq", label: "FAQ" },
+];
+---
+
+<header
+  class="sticky top-0 z-40 border-b border-granite-line/60 bg-granite/80 backdrop-blur-md"
+>
+  <nav
+    class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-6"
+    aria-label="Primary"
+  >
+    <a href="/" class="text-chalk transition-opacity hover:opacity-80" aria-label="Nigel Hall, home">
+      <NHLockup size="sm" />
+    </a>
+
+    <div class="hidden items-center gap-8 md:flex">
+      {
+        links.map((l) => (
+          <a
+            href={l.href}
+            class="text-sm text-stone transition-colors hover:text-chalk"
+          >
+            {l.label}
+          </a>
+        ))
+      }
+    </div>
+
+    <CtaButton kind="booking" label="Book a session" class="shrink-0" />
+  </nav>
+</header>

@@ -1,0 +1,30 @@
+---
+/**
+ * Full wordmark lockup: NH mark + "NIGEL HALL" (Space Grotesk 700) with
+ * "BOULDERING COACH" letterspaced beneath in Stone.
+ * Inherits text color from `currentColor` (so it flips on light/dark).
+ */
+import NHMark from "./NHMark.astro";
+import { PERSON } from "../../config/site";
+
+interface Props {
+  /** "lg" for the footer/hero, "sm" for the nav. */
+  size?: "sm" | "lg";
+  class?: string;
+}
+const { size = "sm", class: className = "" } = Astro.props;
+
+const markW = size === "lg" ? "w-10" : "w-7";
+const nameSize = size === "lg" ? "text-2xl" : "text-base";
+const subSize = size === "lg" ? "text-[0.62rem]" : "text-[0.5rem]";
+const wordmark = PERSON.name.toUpperCase();
+const sub = PERSON.descriptor.toUpperCase();
+---
+
+<span class={`inline-flex items-center gap-3 ${className}`}>
+  <NHMark decorative class={`${markW} h-auto shrink-0`} />
+  <span class="flex flex-col justify-center leading-none">
+    <span class={`font-display font-bold tracking-tight ${nameSize}`}>{wordmark}</span>
+    <span class={`font-mono text-stone ${subSize} tracking-[0.28em] mt-1`}>{sub}</span>
+  </span>
+</span>

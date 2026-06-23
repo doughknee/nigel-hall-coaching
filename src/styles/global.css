@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/* ============================================================================
+ *  Brand tokens (Tailwind v4 CSS-first theme)
+ *  Single source of truth for the palette + type. Utilities are generated
+ *  automatically: bg-granite, text-chalk, text-stone, bg-send, font-display…
+ * ========================================================================== */
+@theme {
+  /* Palette */
+  --color-granite: #1b1a18; /* dark base / backgrounds */
+  --color-granite-soft: #232220; /* lifted surface (cards) */
+  --color-granite-line: #2f2d2a; /* hairline borders on dark */
+  --color-chalk: #f4f1e9; /* off-white text/surfaces on dark */
+  --color-stone: #9b958a; /* muted secondary text */
+  --color-send: #e35433; /* THE accent: primary CTAs, crossbar, graphics */
+  --color-send-light: #e76e52; /* lighter accent for small TEXT, so it clears AA contrast on dark */
+  --color-rust: #a8371c; /* pressed / deeper accent state */
+
+  /* Type */
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  /* Reading width for prose blocks */
+  --container-prose: 42rem;
+}
+
+/* ============================================================================
+ *  Base
+ * ========================================================================== */
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* offset anchored sections below a future sticky header */
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-granite);
+    color: var(--color-chalk);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* Pleasant text wrapping for paragraphs (avoids orphans where supported). */
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Visible, on-brand focus ring for full keyboard nav. */
+  :focus-visible {
+    outline: 2px solid var(--color-send);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-send);
+    color: var(--color-chalk);
+  }
+
+  /* Respect users who don't want motion: kill smooth scroll + transitions. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ============================================================================
+ *  Small composable utilities
+ * ========================================================================== */
+@layer components {
+  /* Mono "data" label used on stats and V-grades. */
+  .label-mono {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-stone);
+  }
+
+  /* Section eyebrow (the little send-colored kicker above headings). */
+  /* Uses the lighter accent so this small text stays AA-legible, including on
+     the granite-grad gradient. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-send-light);
+  }
+
+  /* Subtle grain/vignette helper for hero/footer depth without images. */
+  .granite-grad {
+    background-image:
+      radial-gradient(
+        120% 90% at 80% 0%,
+        rgba(227, 84, 51, 0.1) 0%,
+        transparent 55%
+      ),
+      linear-gradient(180deg, #1f1e1b 0%, var(--color-granite) 60%);
+  }
+}

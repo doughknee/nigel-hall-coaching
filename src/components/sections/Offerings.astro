@@ -1,0 +1,84 @@
+---
+/**
+ * Offerings: two cards framed as a ladder. Low-commitment entry (video review)
+ * leads to the ongoing relationship (in-person). The featured card carries the
+ * accent; the entry card's CTA stays secondary so there's a single dominant action.
+ */
+import Section from "../ui/Section.astro";
+import CtaButton from "../ui/CtaButton.astro";
+import Reveal from "../ui/Reveal.tsx";
+import { OFFERINGS } from "../../config/site";
+---
+
+<Section
+  id="offerings"
+  eyebrow="Coaching"
+  title="Two ways to climb with me"
+  intro="Start small with a video review, or get on the wall together. Most people try a clip first, then book in."
+>
+  <div class="grid gap-5 md:grid-cols-2 md:gap-6">
+    {
+      OFFERINGS.map((o, i) => (
+        <Reveal client:visible delay={i * 0.08}>
+          <article
+            class:list={[
+              "flex h-full flex-col rounded-2xl border p-7 sm:p-8",
+              o.featured
+                ? "border-send/50 bg-granite-soft ring-1 ring-send/30"
+                : "border-granite-line bg-granite-soft",
+            ]}
+          >
+            <div class="flex items-center justify-between gap-3">
+              <span class="label-mono">{o.featured ? "Go deeper" : "Start here"}</span>
+              {o.featured && (
+                <span class="rounded-full bg-send/15 px-3 py-1 font-mono text-[0.62rem] uppercase tracking-[0.16em] text-send-light">
+                  On the wall
+                </span>
+              )}
+            </div>
+
+            <h3 class="mt-4 text-2xl">{o.name}</h3>
+
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="font-mono text-4xl font-medium text-chalk">{o.price}</span>
+              <span class="font-mono text-xs text-stone">{o.priceNote}</span>
+            </div>
+
+            <p class="mt-4 text-stone leading-relaxed">{o.blurb}</p>
+
+            <ul class="mt-6 flex flex-1 flex-col gap-3 text-sm">
+              {o.bullets.map((b) => (
+                <li class="flex items-start gap-3">
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="mt-0.5 h-4 w-4 shrink-0 text-send"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="m5 12 5 5L20 7"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span class="text-chalk/90">{b}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div class="mt-8">
+              <CtaButton
+                kind={o.ctaKind}
+                label={o.ctaLabel}
+                variant={o.featured ? "primary" : "secondary"}
+                class="w-full"
+              />
+            </div>
+          </article>
+        </Reveal>
+      ))
+    }
+  </div>
+</Section>

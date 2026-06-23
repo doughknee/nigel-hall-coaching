@@ -1,0 +1,38 @@
+---
+/**
+ * Final CTA: repeat the single primary action one last time, with the tagline.
+ */
+import CtaButton from "../ui/CtaButton.astro";
+import Reveal from "../ui/Reveal.tsx";
+import NHMark from "../brand/NHMark.astro";
+import { TAGLINES, PERSON } from "../../config/site";
+---
+
+<section id="book" class="granite-grad relative overflow-hidden border-t border-granite-line">
+  <div class="mx-auto w-full max-w-3xl px-5 py-24 text-center sm:px-6 sm:py-32">
+    <Reveal client:visible>
+      <NHMark decorative class="mx-auto mb-8 w-12 text-chalk" />
+      <p class="eyebrow mb-5">{TAGLINES[0]}</p>
+      <h2 class="text-balance text-4xl leading-[1.05] sm:text-5xl">
+        Ready to climb harder?
+      </h2>
+      <p class="mx-auto mt-5 max-w-xl text-lg text-stone">
+        Book a session, or send a clip for a free review. Either way, your next
+        grade is closer than it feels.
+      </p>
+      <div class="mt-9 flex justify-center">
+        <CtaButton kind="booking" label="Book a session" size="lg" />
+      </div>
+      {
+        PERSON.email && (
+          <p class="mt-5 text-sm text-stone">
+            Prefer to ask first?{" "}
+            <a href={`mailto:${PERSON.email}`} class="text-chalk underline-offset-4 hover:underline">
+              Email Nigel
+            </a>
+          </p>
+        )
+      }
+    </Reveal>
+  </div>
+</section>

@@ -1,0 +1,24 @@
+{
+  "name": "Nigel Hall, Bouldering Coach",
+  "short_name": "Nigel Hall",
+  "theme_color": "#1B1A18",
+  "background_color": "#1B1A18",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

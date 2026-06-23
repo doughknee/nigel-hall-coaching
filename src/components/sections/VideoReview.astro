@@ -1,0 +1,57 @@
+---
+/**
+ * Video review: the tripwire. The low-commitment first "yes". Send a clip you
+ * already have, get a personalized breakdown back. First one free. This is the
+ * easiest conversion on the page, so it gets its own moment and a primary CTA.
+ */
+import Section from "../ui/Section.astro";
+import CtaButton from "../ui/CtaButton.astro";
+import VideoPlayer from "../ui/VideoPlayer.astro";
+import Reveal from "../ui/Reveal.tsx";
+import { TRIPWIRE, getClip } from "../../config/site";
+
+// Use a different clip than the hero for variety.
+const clip = getClip("send-02");
+---
+
+<Section id="video-review" containerClass="max-w-6xl">
+  <div
+    class="overflow-hidden rounded-3xl border border-send/30 bg-gradient-to-br from-granite-soft to-granite"
+  >
+    <div class="grid items-center gap-10 p-7 sm:p-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:p-12">
+      <!-- Copy + steps -->
+      <Reveal client:visible>
+        <span
+          class="inline-flex items-center gap-2 rounded-full bg-send/15 px-3 py-1 font-mono text-[0.62rem] uppercase tracking-[0.16em] text-send-light"
+        >
+          First one free
+        </span>
+        <h2 class="mt-5 text-3xl leading-tight sm:text-4xl">{TRIPWIRE.heading}</h2>
+        <p class="mt-4 max-w-xl text-stone leading-relaxed">{TRIPWIRE.body}</p>
+
+        <ol class="mt-8 flex flex-col gap-5">
+          {
+            TRIPWIRE.steps.map((step) => (
+              <li class="flex gap-4">
+                <span class="font-mono text-sm text-send-light pt-0.5">{step.n}</span>
+                <div>
+                  <p class="font-display font-medium text-chalk">{step.title}</p>
+                  <p class="mt-1 text-sm text-stone">{step.body}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+
+        <div class="mt-9">
+          <CtaButton kind="videoReview" label="Send a clip, it's free" size="lg" />
+        </div>
+      </Reveal>
+
+      <!-- Clip -->
+      <Reveal client:visible delay={0.1} className="justify-self-center w-full max-w-[300px]">
+        <VideoPlayer clip={clip} caption="A clip is all it takes" />
+      </Reveal>
+    </div>
+  </div>
+</Section>

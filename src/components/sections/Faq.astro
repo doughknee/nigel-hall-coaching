@@ -1,0 +1,41 @@
+---
+/**
+ * FAQ: objection killers. Native <details>/<summary> so it's fully accessible
+ * and keyboard-operable with zero JavaScript.
+ */
+import Section from "../ui/Section.astro";
+import Reveal from "../ui/Reveal.tsx";
+import { FAQS } from "../../config/site";
+---
+
+<Section
+  id="faq"
+  eyebrow="Good questions"
+  title="Before you book"
+  intro="The things people usually want to know. Still unsure? Just email me."
+  containerClass="max-w-3xl"
+>
+  <Reveal client:visible>
+    <div class="divide-y divide-granite-line border-y border-granite-line">
+      {
+        FAQS.map((f) => (
+          <details class="group">
+            <summary
+              class="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-lg font-medium text-chalk transition-colors hover:text-send [&::-webkit-details-marker]:hidden"
+            >
+              <span>{f.q}</span>
+              <span
+                class="relative grid h-6 w-6 shrink-0 place-items-center rounded-full border border-granite-line text-stone transition-colors group-open:border-send/50 group-open:text-send"
+                aria-hidden="true"
+              >
+                <span class="absolute h-px w-3 bg-current" />
+                <span class="absolute h-3 w-px bg-current transition-transform duration-200 group-open:rotate-90 group-open:scale-y-0" />
+              </span>
+            </summary>
+            <div class="pb-6 pr-10 text-stone leading-relaxed">{f.a}</div>
+          </details>
+        ))
+      }
+    </div>
+  </Reveal>
+</Section>

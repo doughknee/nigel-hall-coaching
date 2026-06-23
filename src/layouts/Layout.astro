@@ -1,0 +1,148 @@
+---
+/**
+ * Base document: head/SEO/OpenGraph/Twitter + LocalBusiness JSON-LD, self-hosted
+ * fonts, the site nav and footer. Pages provide the <main> content via the slot.
+ */
+import "../styles/global.css";
+
+// Self-hosted fonts via @fontsource (only the weights we actually use).
+import "@fontsource/space-grotesk/500.css";
+import "@fontsource/space-grotesk/700.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
+
+import { META, PERSON, OFFERINGS, CURRENCY } from "../config/site";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Path under /public for a custom OG image; defaults to the branded share card. */
+  ogImage?: string;
+}
+const {
+  title = META.title,
+  description = META.description,
+  ogImage = META.ogImage,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? META.url).href;
+const ogImageUrl = new URL(ogImage, Astro.site ?? META.url).href;
+
+// --- LocalBusiness / SportsActivityLocation structured data (local SEO) ------
+const gym = PERSON.homeGym;
+const address: Record<string, string> = { "@type": "PostalAddress" };
+if (gym.street) address.streetAddress = gym.street;
+if (gym.city) address.addressLocality = gym.city;
+if (gym.region) address.addressRegion = gym.region;
+if (gym.postalCode) address.postalCode = gym.postalCode;
+if (gym.country) address.addressCountry = gym.country;
+// Only attach the address when it actually carries data (empty-config safe).
+const hasAddress = Object.keys(address).length > 1;
+
+const sameAs = Object.values(PERSON.socials)
+  .map((s) => s.url)
+  .filter(Boolean);
+
+const jsonLd: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@type": ["LocalBusiness", "SportsActivityLocation"],
+  name: PERSON.name,
+  description: META.description,
+  url: META.url,
+  image: ogImageUrl,
+  email: PERSON.email || undefined,
+  telephone: PERSON.phone || undefined,
+  address: hasAddress ? address : undefined,
+  areaServed: gym.city || undefined,
+  knowsAbout: ["Bouldering", "Rock climbing technique", "Movement coaching"],
+  sport: "Bouldering",
+  priceRange: META.priceRange,
+  sameAs: sameAs.length ? sameAs : undefined,
+  makesOffer: OFFERINGS.map((o) => ({
+    "@type": "Offer",
+    name: o.name,
+    description: o.blurb,
+    ...(o.amount != null
+      ? {
+          priceSpecification: {
+            "@type": "PriceSpecification",
+            price: String(o.amount),
+            priceCurrency: CURRENCY.code,
+          },
+        }
+      : {}),
+  })),
+};
+if (gym.geo) {
+  jsonLd.geo = { "@type": "GeoCoordinates", latitude: gym.geo.lat, longitude: gym.geo.lng };
+}
+// strip undefined for clean output
+const jsonLdClean = JSON.parse(JSON.stringify(jsonLd));
+---
+
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content={META.themeColor} />
+
+    <!-- favicons (generated from the NH mark by scripts/generate-assets.mjs) -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={META.title} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={META.locale} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${PERSON.name}, ${PERSON.descriptor}`} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Without JS, reveal wrappers must not stay invisible (framer-motion sets opacity:0). -->
+    <noscript>
+      <style>
+        .js-reveal { opacity: 1 !important; transform: none !important; }
+      </style>
+    </noscript>
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLdClean)} />
+  </head>
+  <body class="min-h-dvh antialiased">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-send focus:px-4 focus:py-2 focus:text-chalk"
+    >
+      Skip to content
+    </a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

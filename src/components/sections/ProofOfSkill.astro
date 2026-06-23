@@ -1,0 +1,53 @@
+---
+/**
+ * Proof of skill: visual and immediate. A mono stat strip (numbers as data)
+ * plus the proof clips. This is the credibility punch right after the hero.
+ */
+import Section from "../ui/Section.astro";
+import VideoPlayer from "../ui/VideoPlayer.astro";
+import Reveal from "../ui/Reveal.tsx";
+import { STATS, MEDIA, getClip } from "../../config/site";
+
+const proofClips = MEDIA.proofClipIds
+  .map((id) => getClip(id))
+  .filter((c): c is NonNullable<typeof c> => Boolean(c));
+---
+
+<Section
+  id="proof"
+  eyebrow="Proof of skill"
+  title="The receipts"
+  intro="No hand-waving. Here's what the coaching is built on, and what it looks like on the wall."
+>
+  <!-- Stat strip (mono). Guarded so an empty STATS array shows nothing, not a
+       bare bordered box. -->
+  {
+    STATS.length > 0 && (
+      <Reveal client:visible>
+        <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-granite-line bg-granite-line sm:grid-cols-4">
+          {STATS.map((s) => (
+            <div class="flex flex-col gap-2 bg-granite-soft p-5 sm:p-6">
+              <dt class="label-mono">{s.label}</dt>
+              <dd class="font-mono text-3xl font-medium text-chalk sm:text-4xl">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Reveal>
+    )
+  }
+
+  <!-- Proof clips -->
+  {
+    proofClips.length > 0 && (
+      <ul class="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3">
+        {proofClips.map((clip, i) => (
+          <li class={i === 2 ? "col-span-2 lg:col-span-1" : ""}>
+            <Reveal client:visible delay={i * 0.06}>
+              <VideoPlayer clip={clip} class="mx-auto max-w-[320px]" />
+            </Reveal>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Section>

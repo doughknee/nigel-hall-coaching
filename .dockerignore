@@ -1,0 +1,22 @@
+# build artifacts / deps (rebuilt inside the image)
+node_modules
+dist
+.astro
+
+# raw source footage is never needed in the image (public/videos is committed)
+videos
+
+# vcs / ci / editor / agent
+.git
+.github
+.claude
+.vscode
+.idea
+
+# docs + logs + local files
+*.log
+scripts/process-media.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
